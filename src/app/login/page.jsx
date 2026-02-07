@@ -31,14 +31,42 @@ export default function LoginPage() {
             // Handle response structure (checking for both direct and data-wrapped)
             const data = response.data.data || response.data;
             const token = data.token;
-            const user = data.user;
+
+            // Fix: API returns flat structure where user details are siblings of token
+            // If data.user exists, use it. Otherwise, assume data itself holds user props.
+            const user = data.user || {
+                id: data.user_id || data.id,
+                name: data.name,
+                email: data.email,
+                role: data.role,
+                avatar: data.avatar, // preserve other potential fields
+            };
+
+            console.log('🔥🔥 LOGIN DEBUG 🔥🔥');
+            console.log('Full Data:', data);
+            console.log('Extracted User:', user);
+            console.log('Role:', user?.role, 'Type:', typeof user?.role);
 
             if (token) {
                 setToken(token);
-                if (user) {
+                if (user && user.role) {
                     setUser(user);
+
+                    // ROLE-BASED REDIRECT
+                    // 1 = Admin, 2 = Cashier
+                    const role = Number(user.role);
+                    if (role === 1 || user.role === 'admin') {
+                        router.push('/admin/dashboard');
+                    } else if (role === 2 || user.role === 'cashier') {
+                        router.push('/cashier');
+                    } else {
+                        // Default fallback
+                        router.push('/cashier');
+                    }
+                } else {
+                    // If user data is missing but token exists, try fetching profile or default to cashier
+                    router.push('/cashier');
                 }
-                router.push('/cashier');
             } else {
                 throw new Error('Token not received');
             }

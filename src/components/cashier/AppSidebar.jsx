@@ -213,9 +213,13 @@ export default function AppSidebar({
             <SidebarFooter>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton>
+                        <SidebarMenuButton
+                            onClick={() => onChangeView('profile')}
+                            isActive={activeView === 'profile'}
+                            className="data-[active=true]:border-l-4 data-[active=true]:border-primary data-[active=true]:bg-sidebar-accent data-[active=true]:pl-2 transition-all"
+                        >
                             <Settings />
-                            <span>Settings</span>
+                            <span>Settings (Profile)</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
