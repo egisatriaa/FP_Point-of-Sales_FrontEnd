@@ -1,0 +1,90 @@
+BACKEND API REQUIREMENTS RECAP
+==============================
+
+Based on the POS Next.js Frontend project structure, here is the complete list of Backend API endpoints and logic required to make the system fully functional.
+
+1. AUTHENTICATION (Auth Module)
+-------------------------------
+*   POST /api/login
+    - Payload: { email, password }
+    - Response: { token, user: { id, name, role, email, avatar_url } }
+    - Note: Must handle "Cashier" role validation.
+
+*   POST /api/register
+    - Payload: { name, email, password, password_confirmation }
+    - Response: { token, user: {...} } (Assumed standard Sanctum behavior) or { success: true }
+
+*   POST /api/logout
+    - Action: Invalidate current token / session.
+
+*   GET /api/user/profile
+    - Response: Current logged-in user details.
+
+2. PRODUCT MANAGEMENT (Cashier View)
+------------------------------------
+*   GET /api/products
+    - Query Params:
+        - category: 'all' | 'food' | 'drink' | 'tools'
+        - search: string (for search bar filtering)
+        - limit: int (optional, for pagination/infinite scroll)
+    - Response: Array of objects [{ id, name, price, category, image_url, stock_status }]
+
+3. TRANSACTIONS (Checkout)
+--------------------------
+*   POST /api/transactions
+    - Payload:
+        {
+          "items": [
+            { "product_id": 1, "qty": 2, "price": 35000, "note": "Less sugar" }
+          ],
+          "payment_method": "cash" | "qris" | "debit",
+          "total_amount": 75000,
+          "cash_amount": 100000, // Required if method is 'cash'
+          "change_amount": 25000 // Required if method is 'cash'
+        }
+    - Response: { transaction_id, status: 'success', receipt_data: {...} }
+
+4. TRANSACTION HISTORY
+----------------------
+*   GET /api/transactions
+    - Query Params:
+        - date_from, date_to: Filter by date range.
+        - search: Search by Receipt Code or Customer Name (if applicable).
+        - per_page: Pagination limit (default 10 or 20).
+    - Response: List of transactions [{ id, code, date, total_amount, payment_method, cashier_name }]
+
+*   GET /api/transactions/{id}
+    - Response: Full transaction details including the 'items' array. Used for the Receipt Preview Modal.
+
+5. DASHBOARD & REPORTS (New)
+----------------------------
+*   GET /api/dashboard/stats
+    - Response:
+        {
+          "total_revenue": 15000000,
+          "total_transactions": 250,
+          "active_products": 45,
+          "growth_percentage": 10.5
+        }
+
+*   GET /api/dashboard/chart
+    - Query Params: range ('7d', '30d', '90d')
+    - Response: Array [{ date: '2024-02-01', revenue: 500000 }, ...]
+
+*   GET /api/dashboard/recent-sales
+    - Response: List of the last 5-10 transactions for the "Recent Sales" widget.
+
+6. USER PROFILE MANAGEMENT
+--------------------------
+*   POST (or PUT) /api/user/update
+    - Payload: { name, email, avatar_image (file) }
+    - Note: Backend needs to handle multipart/form-data for image uploads.
+
+*   POST /api/user/change-password
+    - Payload: { current_password, new_password }
+
+NEXT STEPS FOR BACKEND
+----------------------
+1. Database Design: Ensure the 'transactions' table is properly linked to 'users' (cashier_id) and 'transaction_items' tables.
+2. Seed Data: Populate the database with realistic dummy data for the Dashboard Chart API so the frontend visualization works immediately.
+3. CORS: Configure the backend to allow Cross-Origin requests from the Next.js frontend domain (e.g., localhost:3000).
