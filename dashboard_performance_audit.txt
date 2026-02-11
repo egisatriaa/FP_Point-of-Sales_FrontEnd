@@ -1,0 +1,46 @@
+AUDIT PERFORMA DASHBOARD ADMIN - POS CAFE V2
+Tanggal Audit: 7 Februari 2026
+Status: CRITICAL (Membutukan Optimasi setelah penambahan data 5 bulan)
+
+I. IDENTIFIKASI MASALAH UTAMA (Bottlenecks)
+
+1. HTTP Overhead & Parallel Requests (Frontend)
+   - Dashboard menembak 6 endpoint API secara bersamaan melalui Promise.all di useAdminDashboard.js.
+   - Dampak: 6x proses booting Laravel, 6x koneksi database, dan 6x overhead SSL/Network. Hal ini membebani server (CPU & RAM) secara mendadak saat tab dashboard dibuka.
+
+2. Agregasi Query Berat (Backend)
+   - ReportService.php melakukan agregasi (SUM, COUNT, GROUP BY) pada tabel transaksi untuk setiap request.
+   - Endpoint /stats melakukan JOIN ke tabel transaction_details hanya untuk menghitung 'items sold'. Pada data 5 bulan, jumlah baris detail transaksi bisa mencapai ribuan, sehingga JOIN ini menjadi sangat mahal.
+
+3. Redundansi Pemindaian Tabel (Database)
+   - Keenam request mengakses tabel yang sama (transactions & transaction_details) dengan filter tanggal yang serupa secara konkuren.
+   - Database harus melakukan pemindaian indeks/tabel yang sama berulang kali dalam waktu yang hampir bersamaan.
+
+4. Ketiadaan Mekanisme Caching
+   - Setiap kali user melakukan filter atau refresh, sistem menghitung ulang laporan dari nol. Padahal data transaksi 5 bulan lalu bersifat statis (tidak berubah).
+
+II. DATA STATISTIK PENGUJIAN
+   - Estimasi Transaksi: ~150 hari x avg 20 trx = 3,000 baris.
+   - Estimasi Detail: 3,000 trx x avg 3 item = 9,000 baris.
+   - Tanpa optimasi, total waktu muat bisa mencapai 2-4 detik tergantung spesifikasi server.
+
+III. REKOMENDASI SOLUSI (ACTION PLAN)
+
+1. Backend: Consolidated Overview Endpoint (EFEK BESAR)
+   - Membuat satu endpoint gabungan (misal: /api/admin/dashboard/overview).
+   - Mengembalikan stats, chart, top products, dan top cashiers dalam satu response JSON. 
+   - Ini mengurangi request dari 6 menjadi 1, memangkas waktu muat hingga 60-70%.
+
+2. Backend: Query Optimization (ReportService.php)
+   - Gunakan `selectRaw` untuk menghitung total_sales dan total_count dalam satu query tunggal tanpa join di tahap awal.
+   - Hindari JOIN pada query Summary jika tidak diperlukan.
+
+3. Backend: Implementasi Caching (Laravel Cache)
+   - Simpan hasil report di memory (Redis/File) selama 5-10 menit.
+   - User akan merasakan dashboard yang instan (0.1 detik) jika data sudah ada di cache.
+
+4. Database: Composite Indexing
+   - Pastikan ada composite index pada [status, transaction_date] di tabel transactions.
+
+IV. KESIMPULAN
+Dashboard saat ini "sehat" secara fungsional, namun belum siap untuk skala data besar (production-ready). Implementasi "Consolidated Endpoint" adalah langkah paling krusial untuk memperbaiki user experience secara instan.

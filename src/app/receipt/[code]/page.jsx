@@ -4,7 +4,17 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Loader2, CheckCircle, XCircle, Clock } from 'lucide-react';
+import {
+    Loader2,
+    CheckCircle,
+    XCircle,
+    Clock,
+    Printer,
+    Download,
+} from 'lucide-react';
+import { useReceiptPrint } from '@/hooks/useReceiptPrint';
+import PrintableReceipt from '@/components/receipt/PrintableReceipt';
+import checkoutService from '@/services/checkoutService';
 
 export default function ReceiptPage() {
     const params = useParams();
@@ -14,6 +24,11 @@ export default function ReceiptPage() {
     const [loading, setLoading] = useState(true);
     const [transaction, setTransaction] = useState(null);
     const [error, setError] = useState(null);
+    const [downloading, setDownloading] = useState(false);
+
+    // Print Hook
+    const { handlePrint, isPrinting, printError, printInfo } =
+        useReceiptPrint(transaction);
 
     useEffect(() => {
         if (code) {
@@ -25,9 +40,8 @@ export default function ReceiptPage() {
         try {
             setLoading(true);
             const response = await api.get(`/api/receipt/${code}`);
-            console.log('Receipt Data:', response.data); // Debugging
 
-            // Handle various backend response structures (wrapped in data or direct)
+            // Handle various backend response structures
             const txData = response.data.data || response.data;
             setTransaction(txData);
         } catch (err) {
@@ -42,11 +56,26 @@ export default function ReceiptPage() {
         router.push('/cashier');
     };
 
+    const handleDownloadPDF = async () => {
+        if (!transaction) return;
+        setDownloading(true);
+        try {
+            // Use Public Download Endpoint (By Code)
+            const trxCode = transaction.transaction_code || code;
+            await checkoutService.downloadPublicReceipt(trxCode);
+        } catch (err) {
+            console.error('Download failed', err);
+            alert('Gagal mengunduh PDF.');
+        } finally {
+            setDownloading(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center h-screen gap-4">
                 <Loader2 className="w-10 h-10 animate-spin text-primary" />
-                <p>Memverifikasi Pembayaran...</p>
+                <p>Memuat Resi...</p>
             </div>
         );
     }
@@ -78,7 +107,8 @@ export default function ReceiptPage() {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
-            <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 text-center space-y-6">
+            {/* Screen UI - Hidden on Print */}
+            <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 text-center space-y-6 no-print">
                 {/* Status Icon */}
                 <div className="flex justify-center">
                     {isSuccess ? (
@@ -130,12 +160,56 @@ export default function ReceiptPage() {
                     </div>
                 </div>
 
-                <div className="space-y-3">
-                    <Button className="w-full" onClick={handleBackToCashier}>
-                        Kembali ke Kasir
+                {/* Actions */}
+                <div className="grid grid-cols-2 gap-3">
+                    <Button
+                        variant="outline"
+                        onClick={handlePrint}
+                        disabled={isPrinting || !isSuccess}
+                        className="gap-2"
+                    >
+                        {isPrinting ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                            <Printer className="w-4 h-4" />
+                        )}
+                        Print Struk
                     </Button>
-                    {/* Add Print Button if needed later */}
+                    <Button
+                        variant="outline"
+                        onClick={handleDownloadPDF}
+                        disabled={downloading || !isSuccess}
+                        className="gap-2"
+                    >
+                        {downloading ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                            <Download className="w-4 h-4" />
+                        )}
+                        PDF
+                    </Button>
                 </div>
+
+                {/* Feedback */}
+                {printError && (
+                    <p className="text-xs text-red-500">{printError}</p>
+                )}
+                {printInfo && (
+                    <p className="text-xs text-blue-500">{printInfo}</p>
+                )}
+
+                <Button
+                    className="w-full mt-4"
+                    variant="ghost"
+                    onClick={handleBackToCashier}
+                >
+                    Kembali ke Kasir
+                </Button>
+            </div>
+
+            {/* Printable Receipt - Visible ONLY on Print */}
+            <div className="hidden print:block">
+                <PrintableReceipt transaction={transaction} />
             </div>
         </div>
     );

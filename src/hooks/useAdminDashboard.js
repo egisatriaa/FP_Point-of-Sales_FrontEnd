@@ -44,34 +44,27 @@ export function useAdminDashboard() {
             try {
                 const params = { period };
 
-                // Fetch all required data in parallel
-                // Note: We use the existing endpoints as requested (FE-only merge)
-                const [
-                    statsRes,
-                    chartRes,
-                    recentRes,
-                    productsRes,
-                    cashiersRes,
-                    performanceRes,
-                ] = await Promise.all([
-                    api.get('/api/admin/dashboard/stats', { params }),
-                    api.get('/api/admin/dashboard/chart', { params }),
-                    api.get('/api/admin/dashboard/recent-sales'), // Recent sales usually independent of filter but can be filtered if backend supports
-                    api.get('/api/admin/reports/top-products', { params }),
-                    api.get('/api/admin/reports/top-cashiers', { params }),
-                    api.get('/api/admin/dashboard/performance', { params }),
-                ]);
+                // Fetch consolidated overview data
+                const response = await api.get(
+                    '/api/admin/dashboard/overview',
+                    { params },
+                );
+                const overview = response.data?.data;
 
-                const newStats = statsRes.data?.data;
-                const newChart = Array.isArray(chartRes.data?.data)
-                    ? chartRes.data.data
-                    : Array.isArray(chartRes.data)
-                      ? chartRes.data
-                      : [];
-                const newRecent = recentRes.data?.data || [];
-                const newProducts = productsRes.data?.data || [];
-                const newCashiers = cashiersRes.data?.data || [];
-                const newPerformance = performanceRes.data?.data || [];
+                if (!overview) throw new Error('Data overview tidak ditemukan');
+
+                // Extract data from consolidated response
+                const newStats = overview.stats;
+                const newChart = Array.isArray(overview.chart)
+                    ? overview.chart
+                    : [];
+                const newRecent = overview.recent_sales || [];
+                const newProducts = overview.top_products || [];
+                const newCashiers = overview.top_cashiers || [];
+                const newPerformance = overview.performance || {
+                    data: [],
+                    grouping: 'day',
+                };
 
                 // Update States
                 setStats(newStats);

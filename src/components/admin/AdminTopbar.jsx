@@ -6,10 +6,12 @@ import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { LogoutDialog } from '@/components/LogoutDialog';
 import Link from 'next/link';
 
 export default function AdminTopbar() {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
     const { user, logout } = useCurrentUser();
 
     const userName = user?.name || 'Admin';
@@ -21,9 +23,9 @@ export default function AdminTopbar() {
         <header className="h-16 bg-white border-b flex items-center px-4 justify-between gap-4 sticky top-0 z-10">
             <div className="flex items-center gap-3">
                 <SidebarTrigger />
-                <h1 className="text-xl font-bold text-primary">
-                    POS Cafe Admin
-                </h1>
+                {/* <h1 className="text-xl font-bold text-primary">
+                    POS Cafe Admins
+                </h1> */}
             </div>
 
             {/* RIGHT SIDE ACTIONS */}
@@ -77,13 +79,8 @@ export default function AdminTopbar() {
                                 <button
                                     className="w-full text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 flex items-center gap-2"
                                     onClick={() => {
-                                        if (
-                                            confirm(
-                                                'Are you sure you want to logout?',
-                                            )
-                                        ) {
-                                            logout();
-                                        }
+                                        setIsLogoutDialogOpen(true);
+                                        setIsProfileOpen(false);
                                     }}
                                 >
                                     <LogOut className="h-4 w-4" />
@@ -93,6 +90,12 @@ export default function AdminTopbar() {
                         </>
                     )}
                 </div>
+
+                <LogoutDialog
+                    open={isLogoutDialogOpen}
+                    onOpenChange={setIsLogoutDialogOpen}
+                    onConfirm={logout}
+                />
             </div>
         </header>
     );

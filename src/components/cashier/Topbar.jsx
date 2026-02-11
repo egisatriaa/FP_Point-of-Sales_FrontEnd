@@ -4,9 +4,11 @@ import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { LogoutDialog } from '@/components/LogoutDialog';
 
-export default function Topbar({ onNavigate }) {
+export default function Topbar({ onNavigate, searchTerm, onSearchChange }) {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
     const { user, logout } = useCurrentUser();
 
     const userName = user?.name || 'Cashier';
@@ -18,7 +20,7 @@ export default function Topbar({ onNavigate }) {
         <header className="h-16 bg-white border-b flex items-center px-4 justify-between gap-4">
             <div className="flex items-center gap-3">
                 <SidebarTrigger />
-                <h1 className="text-xl font-bold text-primary">POS Cafe</h1>
+                <h1 className="text-xl font-bold text-primary">Retaily</h1>
             </div>
 
             {/* SEARCH BAR - Centered/Expanded */}
@@ -26,6 +28,8 @@ export default function Topbar({ onNavigate }) {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                     placeholder="Search products..."
+                    value={searchTerm || ''}
+                    onChange={(e) => onSearchChange(e.target.value)}
                     className="pl-9 w-full bg-muted/20 focus-visible:bg-white transition-all"
                 />
             </div>
@@ -100,13 +104,8 @@ export default function Topbar({ onNavigate }) {
                                 <button
                                     className="w-full text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 flex items-center gap-2"
                                     onClick={() => {
-                                        if (
-                                            confirm(
-                                                'Are you sure you want to logout?',
-                                            )
-                                        ) {
-                                            logout();
-                                        }
+                                        setIsLogoutDialogOpen(true);
+                                        setIsProfileOpen(false);
                                     }}
                                 >
                                     <LogOut className="h-4 w-4" />
@@ -116,6 +115,12 @@ export default function Topbar({ onNavigate }) {
                         </>
                     )}
                 </div>
+
+                <LogoutDialog
+                    open={isLogoutDialogOpen}
+                    onOpenChange={setIsLogoutDialogOpen}
+                    onConfirm={logout}
+                />
             </div>
         </header>
     );

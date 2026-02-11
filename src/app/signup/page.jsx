@@ -93,7 +93,7 @@ export default function SignupPage() {
                 <div className="flex flex-col space-y-2 text-center items-center">
                     <div className="flex items-center gap-2 text-white font-bold text-xl mb-2">
                         <Coffee className="h-8 w-8 text-amber-500" />
-                        <span>POS Cafe</span>
+                        <span>Toko Retaily</span>
                     </div>
                     <h1 className="text-2xl font-semibold tracking-tight text-white">
                         Create an account

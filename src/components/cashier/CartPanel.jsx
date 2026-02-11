@@ -1,4 +1,4 @@
-import { ShoppingCart, Trash2, XCircle } from 'lucide-react';
+import { ShoppingCart, Trash2, XCircle, Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Button as CheckoutButton } from '@/components/ui/stateful-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -20,6 +20,7 @@ export default function CartPanel({
     cart,
     isLoading,
     onRemoveItem,
+    onUpdateQuantity,
     onClearCart,
     onCheckout,
 }) {
@@ -117,7 +118,7 @@ export default function CartPanel({
 
                                 return (
                                     <div
-                                        key={item.id || i}
+                                        key={item.cart_item_id || item.id || i}
                                         className="flex items-start justify-between gap-3 p-3 bg-white border rounded-lg shadow-sm hover:border-amber-200 transition-colors group"
                                     >
                                         <div className="flex-1 min-w-0">
@@ -128,9 +129,6 @@ export default function CartPanel({
                                                     'Unknown Item'}
                                             </p>
                                             <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                                                <span className="bg-neutral-100 px-1.5 py-0.5 rounded text-neutral-600 font-medium">
-                                                    x{item.quantity}
-                                                </span>
                                                 <span>
                                                     @ Rp{' '}
                                                     {price.toLocaleString(
@@ -145,15 +143,50 @@ export default function CartPanel({
                                                 Rp{' '}
                                                 {total.toLocaleString('id-ID')}
                                             </p>
-                                            <button
-                                                onClick={() =>
-                                                    onRemoveItem(item.id)
-                                                }
-                                                className="text-neutral-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                                                title="Remove Item"
-                                            >
-                                                <XCircle className="w-4 h-4" />
-                                            </button>
+
+                                            <div className="flex items-center gap-1 bg-neutral-100 rounded-md p-1">
+                                                <button
+                                                    onClick={() =>
+                                                        onUpdateQuantity(
+                                                            item.cart_item_id ||
+                                                                item.id,
+                                                            item.quantity - 1,
+                                                        )
+                                                    }
+                                                    className="p-1 hover:bg-white hover:text-red-600 rounded-md transition-all disabled:opacity-50"
+                                                    disabled={isLoading}
+                                                    title={
+                                                        item.quantity === 1
+                                                            ? 'Remove'
+                                                            : 'Decrease'
+                                                    }
+                                                >
+                                                    {item.quantity === 1 ? (
+                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                    ) : (
+                                                        <Minus className="w-3.5 h-3.5" />
+                                                    )}
+                                                </button>
+
+                                                <span className="text-xs font-semibold w-6 text-center tabular-nums">
+                                                    {item.quantity}
+                                                </span>
+
+                                                <button
+                                                    onClick={() =>
+                                                        onUpdateQuantity(
+                                                            item.cart_item_id ||
+                                                                item.id,
+                                                            item.quantity + 1,
+                                                        )
+                                                    }
+                                                    className="p-1 hover:bg-white hover:text-green-600 rounded-md transition-all disabled:opacity-50"
+                                                    disabled={isLoading}
+                                                    title="Increase"
+                                                >
+                                                    <Plus className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 );

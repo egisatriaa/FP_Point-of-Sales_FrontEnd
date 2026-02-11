@@ -44,8 +44,8 @@ export default function AdminSidebar() {
             {/* HEADER */}
             <SidebarHeader>
                 <div className="flex items-center justify-between px-4 py-3">
-                    <div className="font-semibold">POS Cafe Admin</div>
-                    <SidebarTrigger className="ml-auto" />
+                    <div className="font-semibold">Retaily Admin</div>
+                    {/* <SidebarTrigger className="ml-auto" /> */}
                 </div>
             </SidebarHeader>
 

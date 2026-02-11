@@ -9,9 +9,12 @@ import { Coffee, AlertCircle } from 'lucide-react';
 import { AnimatedGradientBackground } from '@/components/ui/animated-gradient-background';
 import api from '@/lib/api';
 import { setToken, setUser } from '@/lib/auth';
+import { ROLES } from '@/lib/constants';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
     const router = useRouter();
+    const { toast } = useToast();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
@@ -39,13 +42,8 @@ export default function LoginPage() {
                 name: data.name,
                 email: data.email,
                 role: data.role,
-                avatar: data.avatar, // preserve other potential fields
+                avatar_url: data.avatar_url || data.avatar, // normalize to avatar_url
             };
-
-            console.log('🔥🔥 LOGIN DEBUG 🔥🔥');
-            console.log('Full Data:', data);
-            console.log('Extracted User:', user);
-            console.log('Role:', user?.role, 'Type:', typeof user?.role);
 
             if (token) {
                 setToken(token);
@@ -53,11 +51,13 @@ export default function LoginPage() {
                     setUser(user);
 
                     // ROLE-BASED REDIRECT
-                    // 1 = Admin, 2 = Cashier
                     const role = Number(user.role);
-                    if (role === 1 || user.role === 'admin') {
+                    if (role === ROLES.ADMIN || user.role === 'admin') {
                         router.push('/admin/dashboard');
-                    } else if (role === 2 || user.role === 'cashier') {
+                    } else if (
+                        role === ROLES.CASHIER ||
+                        user.role === 'cashier'
+                    ) {
                         router.push('/cashier');
                     } else {
                         // Default fallback
@@ -71,7 +71,10 @@ export default function LoginPage() {
                 throw new Error('Token not received');
             }
         } catch (err) {
-            console.error('Login Error:', err);
+            // Only log if it's NOT a 401 error (401 is expected for invalid credentials)
+            if (err.response?.status !== 401) {
+                console.error('Login Error:', err);
+            }
             const msg =
                 err.response?.data?.message ||
                 err.message ||
@@ -90,7 +93,7 @@ export default function LoginPage() {
                 <div className="flex flex-col space-y-2 text-center items-center">
                     <div className="flex items-center gap-2 text-white font-bold text-xl mb-2">
                         <Coffee className="h-8 w-8 text-amber-500" />
-                        <span>POS Cafe</span>
+                        <span>Retaily</span>
                     </div>
                     <h1 className="text-2xl font-semibold tracking-tight text-white">
                         Welcome back
@@ -140,12 +143,19 @@ export default function LoginPage() {
                                     >
                                         Password
                                     </label>
-                                    <Link
-                                        href="/forgot-password"
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            toast({
+                                                title: 'Coming Soon',
+                                                description:
+                                                    'Forgot Password feature is under development.',
+                                            })
+                                        }
                                         className="ml-auto inline-block text-sm underline text-neutral-400 hover:text-white"
                                     >
                                         Forgot?
-                                    </Link>
+                                    </button>
                                 </div>
 
                                 <Input
@@ -180,6 +190,13 @@ export default function LoginPage() {
                             <Button
                                 variant="outline"
                                 type="button"
+                                onClick={() =>
+                                    toast({
+                                        title: 'Coming Soon',
+                                        description:
+                                            'Github login is not yet supported.',
+                                    })
+                                }
                                 className="bg-transparent border-neutral-700 text-white hover:bg-neutral-800 hover:text-white h-11"
                             >
                                 Continue with Github

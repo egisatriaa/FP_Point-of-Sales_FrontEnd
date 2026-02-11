@@ -11,6 +11,8 @@ import { Download, Printer, Search, Eye, X, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import { useTransactions } from '@/hooks/useTransactions';
+import { useReceiptPrint } from '@/hooks/useReceiptPrint';
+import PrintableReceipt from '@/components/receipt/PrintableReceipt';
 
 export default function ReceiptsView() {
     const {
@@ -62,9 +64,11 @@ export default function ReceiptsView() {
         }
     };
 
-    const handlePrint = () => {
-        window.print();
-    };
+    const { handlePrint, isPrinting, printError, printInfo } =
+        useReceiptPrint(selectedReceipt);
+
+    // Old manual handlePrint removed
+    // const handlePrint = () => { window.print(); };
 
     return (
         <div className="h-full p-6 overflow-y-auto bg-muted/40">
@@ -268,9 +272,13 @@ export default function ReceiptsView() {
                                     variant="outline"
                                     size="sm"
                                     className="gap-2 h-8"
-                                    disabled={detailLoading}
+                                    disabled={detailLoading || isPrinting}
                                 >
-                                    <Printer className="w-4 h-4" />
+                                    {isPrinting ? (
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                    ) : (
+                                        <Printer className="w-4 h-4" />
+                                    )}
                                     Print
                                 </Button>
                                 <Button
@@ -302,7 +310,7 @@ export default function ReceiptsView() {
                                         <div className="border-t-4 border-t-primary">
                                             <CardHeader className="text-center pb-2 pt-4 px-4">
                                                 <CardTitle className="text-xl font-bold uppercase tracking-wider">
-                                                    POS Cafe
+                                                    Retaily
                                                 </CardTitle>
                                                 <p className="text-xs text-muted-foreground mt-1">
                                                     Jl. Coffee No. 123, Jakarta
@@ -447,6 +455,17 @@ export default function ReceiptsView() {
                                                 <div className="mt-3 pt-3 border-t border-dashed w-full text-center">
                                                     <Printer className="w-3 h-3 mx-auto text-muted-foreground opacity-50" />
                                                 </div>
+                                                {/* Print Feedback */}
+                                                {printError && (
+                                                    <p className="text-xs text-red-500">
+                                                        {printError}
+                                                    </p>
+                                                )}
+                                                {printInfo && (
+                                                    <p className="text-xs text-blue-500">
+                                                        {printInfo}
+                                                    </p>
+                                                )}
                                             </CardFooter>
                                         </div>
                                     </div>
@@ -457,50 +476,8 @@ export default function ReceiptsView() {
                 </div>
             )}
 
-            {/* Print Styles */}
-            <style jsx global>{`
-                @media print {
-                    body * {
-                        visibility: hidden;
-                    }
-                    /* Ensure modal container doesn't block */
-                    .fixed {
-                        position: static;
-                        overflow: visible;
-                        display: block;
-                        background: white;
-                    }
-                    #receipt-content,
-                    #receipt-content * {
-                        visibility: visible;
-                    }
-                    #receipt-content {
-                        position: absolute;
-                        left: 0;
-                        top: 0;
-                        width: 100%;
-                        padding: 0;
-                        margin: 0;
-                        background: white;
-                        box-shadow: none;
-                        border: none;
-                    }
-                    /* Hide headers/buttons on print */
-                    button {
-                        display: none !important;
-                    }
-                    h3 {
-                        display: none !important;
-                    }
-                    /* Hide everything else */
-                    nav,
-                    aside,
-                    header,
-                    .bg-muted {
-                        display: none !important;
-                    }
-                }
-            `}</style>
+            {/* Hidden Printable Receipt */}
+            <PrintableReceipt transaction={selectedReceipt} />
         </div>
     );
 }

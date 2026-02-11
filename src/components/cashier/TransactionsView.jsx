@@ -9,6 +9,8 @@ import {
     SheetDescription,
 } from '@/components/ui/sheet';
 import {
+    Download,
+    Printer,
     Search,
     Eye,
     ChevronLeft,
@@ -19,6 +21,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useTransactions } from '@/hooks/useTransactions';
+import checkoutService from '@/services/checkoutService';
+import { useReceiptPrint } from '@/hooks/useReceiptPrint';
+import PrintableReceipt from '@/components/receipt/PrintableReceipt';
 
 export default function TransactionsView() {
     const {
@@ -56,6 +61,26 @@ export default function TransactionsView() {
             console.error('Failed to fetch detail', err);
         } finally {
             setDetailLoading(false);
+        }
+    };
+
+    // Print Logic Hook
+    // Prefer transactionDetail (full data) over selectedTransaction (partial)
+    const printData = transactionDetail || selectedTransaction;
+    const { handlePrint, isPrinting, printError, printInfo } =
+        useReceiptPrint(printData);
+
+    // Old manual handlePrint removed, now using hook's handlePrint
+    // const handlePrint = () => { window.print(); };
+
+    const handleDownloadPDF = async () => {
+        if (!selectedTransaction) return;
+        try {
+            const id =
+                selectedTransaction.id || selectedTransaction.transaction_id;
+            await checkoutService.downloadReceipt(id);
+        } catch (err) {
+            console.error('Download failed', err);
         }
     };
 
@@ -454,13 +479,46 @@ export default function TransactionsView() {
                         ) : null}
                     </div>
 
-                    <div className="p-4 border-t bg-muted/10">
-                        <Button className="w-full" variant="outline">
-                            Print Struk / Receipt
+                    <div className="p-4 border-t bg-muted/10 grid grid-cols-2 gap-3">
+                        <Button
+                            className="w-full gap-2"
+                            variant="outline"
+                            onClick={handlePrint}
+                            disabled={isPrinting}
+                        >
+                            {isPrinting ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <Printer className="h-4 w-4" />
+                            )}
+                            {isPrinting ? 'Mencetak...' : 'Print'}
+                        </Button>
+                        {printError && (
+                            <p className="col-span-2 text-xs text-red-500 text-center">
+                                {printError}
+                            </p>
+                        )}
+                        {printInfo && (
+                            <p className="col-span-2 text-xs text-blue-500 text-center">
+                                {printInfo}
+                            </p>
+                        )}
+                        <Button
+                            className="w-full gap-2"
+                            variant="default"
+                            onClick={handleDownloadPDF}
+                        >
+                            <Download className="h-4 w-4" />
+                            PDF
                         </Button>
                     </div>
                 </SheetContent>
             </Sheet>
+
+            {/* Hidden Printable Receipt - Renders only when printing */}
+            <div className="hidden print:block">
+                <PrintableReceipt transaction={printData} />
+            </div>
         </div>
     );
 }

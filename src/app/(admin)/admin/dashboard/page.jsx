@@ -82,7 +82,7 @@ export default function AdminDashboardPage() {
     // Extract all unique cashier names across the entire performance dataset
     const cashierKeys = Array.from(
         new Set(
-            performanceData.flatMap((entry) =>
+            (performanceData?.data || []).flatMap((entry) =>
                 Object.keys(entry).filter((key) => key !== 'date'),
             ),
         ),
@@ -233,13 +233,13 @@ export default function AdminDashboardPage() {
                             <div className="h-[350px] flex items-center justify-center">
                                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                             </div>
-                        ) : performanceData.length > 0 ? (
+                        ) : performanceData.data?.length > 0 ? (
                             <ChartContainer
                                 config={chartConfig}
                                 className="aspect-auto h-[350px] w-full"
                             >
                                 <AreaChart
-                                    data={performanceData}
+                                    data={performanceData.data}
                                     margin={{
                                         left: 12,
                                         right: 12,
@@ -294,6 +294,29 @@ export default function AdminDashboardPage() {
                                         minTickGap={32}
                                         fontSize={11}
                                         tickFormatter={(value) => {
+                                            if (
+                                                performanceData.grouping ===
+                                                'week'
+                                            )
+                                                return value;
+                                            if (
+                                                performanceData.grouping ===
+                                                'month'
+                                            ) {
+                                                const [year, month] =
+                                                    value.split('-');
+                                                const date = new Date(
+                                                    year,
+                                                    month - 1,
+                                                );
+                                                return date.toLocaleDateString(
+                                                    'id-ID',
+                                                    {
+                                                        month: 'short',
+                                                        year: '2-digit',
+                                                    },
+                                                );
+                                            }
                                             const date = new Date(value);
                                             return date.toLocaleDateString(
                                                 'id-ID',
@@ -313,6 +336,28 @@ export default function AdminDashboardPage() {
                                         content={
                                             <ChartTooltipContent
                                                 labelFormatter={(value) => {
+                                                    if (
+                                                        performanceData.grouping ===
+                                                        'week'
+                                                    )
+                                                        return `Minggu ke-${value.split('-W')[1]}, ${value.split('-W')[0]}`;
+                                                    if (
+                                                        performanceData.grouping ===
+                                                        'month'
+                                                    ) {
+                                                        const [year, month] =
+                                                            value.split('-');
+                                                        return new Date(
+                                                            year,
+                                                            month - 1,
+                                                        ).toLocaleDateString(
+                                                            'id-ID',
+                                                            {
+                                                                month: 'long',
+                                                                year: 'numeric',
+                                                            },
+                                                        );
+                                                    }
                                                     return new Date(
                                                         value,
                                                     ).toLocaleDateString(
@@ -366,8 +411,8 @@ export default function AdminDashboardPage() {
                                             fillOpacity={1}
                                             stroke={chartConfig[cashier].color}
                                             strokeWidth={2}
-                                            stackId="a"
                                             activeDot={{ r: 4, strokeWidth: 0 }}
+                                            connectNulls
                                         />
                                     ))}
                                     <ChartLegend

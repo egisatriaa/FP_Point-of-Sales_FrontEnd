@@ -81,7 +81,7 @@ const chartConfig = {
         label: 'Total',
     },
     total_sales: {
-        label: 'Sales',
+        label: 'Sales: \u00A0\u00A0',
         color: 'var(--chart-1)',
     },
 };

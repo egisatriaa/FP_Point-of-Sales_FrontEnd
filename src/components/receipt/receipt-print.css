@@ -1,0 +1,296 @@
+/* ================================
+   RECEIPT STYLE — SCREEN PREVIEW
+================================ */
+
+@media screen {
+    .receipt-preview-wrapper {
+        
+        padding: 28px;
+        background: #0655f4;
+        display: flex;
+        justify-content: center;
+    }
+
+    .receipt-card {
+        width: 400px;
+        max-width: 100%;
+        background: #df0404;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 22px;
+        font-family:
+            system-ui,
+            -apple-system,
+            Segoe UI,
+            Roboto,
+            sans-serif;
+        color: #111827;
+    }
+
+    /* ===== Header ===== */
+
+    .receipt-header-title {
+        font-size: 32px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-align: center;
+        margin-bottom: 6px;
+    }
+
+    .receipt-sub {
+        text-align: center;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .receipt-meta {
+        text-align: center;
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 10px;
+        line-height: 1.5;
+    }
+
+    /* ===== Divider ===== */
+
+    /* .receipt-divider {
+        border-top: 1px dashed #d43114;
+        margin: 16px 0;
+        width: 100%;
+    } */
+
+    /* ===== Items ===== */
+
+    .receipt-items {
+        margin-top: 4px;
+    }
+
+    .receipt-item-block {
+        margin-bottom: 12px;
+    }
+
+    .receipt-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .receipt-item-name {
+        font-weight: 600;
+        font-size: 14px;
+        color: #111827;
+        flex: 1;
+    }
+
+    .receipt-item-subtotal {
+        font-weight: 700;
+        font-size: 14px;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .receipt-item-qty {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 3px;
+    }
+
+    /* ===== Total Box ===== */
+
+    .receipt-total-box {
+        background: #097cef;
+        border-radius: 12px;
+        padding: 14px;
+        margin-top: 6px;
+    }
+
+    .receipt-total-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .receipt-pay-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #4b5563;
+        margin-top: 4px;
+    }
+
+    /* ===== Footer ===== */
+
+    .receipt-footer {
+        text-align: center;
+        font-size: 13px;
+        color: #6b7280;
+        margin-top: 18px;
+        line-height: 1.5;
+    }
+
+    .receipt-powered {
+        text-align: center;
+        font-size: 11px;
+        color: #9ca3af;
+        margin-top: 12px;
+    }
+}
+
+/* ================================
+   RECEIPT STYLE — PRINT MODE
+   Modern & Attractive Thermal Design
+================================ */
+
+@media print {
+    @page {
+        margin: 20px;
+        size: auto;
+    }
+
+    html,
+    body {
+        margin: 0 50px;
+        padding: 0 !important;
+        background: #e80404 !important;
+    }
+
+    /* Hide everything */
+    body * {
+        visibility: hidden;
+    }
+
+    /* Only show receipt */
+    #receipt-print-area,
+    #receipt-print-area * {
+        visibility: visible;
+    }
+
+    #receipt-print-area {
+        position: absolute;
+        left: 0;
+        top: 20px;
+        width: 100%;
+        /* margin: 0 50px 0 50px; */
+        padding: 10px 15px;
+        background: #ffff;
+        color: #000000;
+
+        /* Modern Font Stack - Safe for Thermal */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 10px;
+        line-height: 1.4;
+
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Remove preview card visuals */
+    .receipt-card {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Header */
+    .receipt-header-title {
+        font-size: 16px;
+        font-weight: 800;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 2px;
+        letter-spacing: 0.5px;
+    }
+
+    .receipt-sub {
+        text-align: center;
+        font-size: 10px;
+        color: #000;
+        margin-bottom: 1px;
+    }
+
+    .receipt-meta {
+        margin-top: 8px;
+        border-bottom: 1px dashed #000;
+        padding-bottom: 8px;
+        text-align: center;
+        font-size: 9px;
+    }
+
+    /* Divider */
+    .receipt-divider {
+        border-top: 1px dashed #020202;
+        margin: 8px 0;
+    }
+
+    /* Items */
+    .receipt-item-block {
+        margin-bottom: 6px;
+    }
+
+    .receipt-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+
+    .receipt-item-name {
+        font-weight: 700;
+        font-size: 10px;
+        flex: 1;
+        padding-right: 4px;
+    }
+
+    .receipt-item-subtotal {
+        font-weight: 700;
+        text-align: right;
+        font-size: 10px;
+    }
+
+    .receipt-item-qty {
+        font-size: 9px;
+        color: #444;
+        margin-top: 1px;
+    }
+
+    /* Total Section */
+    .receipt-total-box {
+        margin-top: 8px;
+        border-top: 1px dashed #000;
+        padding-top: 8px;
+    }
+
+    .receipt-total-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 900;
+        margin-bottom: 4px;
+    }
+
+    .receipt-pay-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+    }
+
+    /* Footer */
+    .receipt-footer {
+        text-align: center;
+        font-size: 9px;
+        margin-top: 12px;
+        border-top: 1px dashed #000;
+        padding-top: 8px;
+    }
+
+    .receipt-powered {
+        text-align: center;
+        font-size: 8px;
+        margin-top: 4px;
+        font-style: italic;
+    }
+}

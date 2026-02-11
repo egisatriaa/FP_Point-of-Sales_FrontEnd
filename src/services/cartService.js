@@ -25,6 +25,15 @@ const cartService = {
         return response.data; // Return updated cart (or success status)
     },
 
+    // Update Item Quantity
+    updateQuantity: async (cartItemId, quantity) => {
+        const payload = {
+            quantity: quantity,
+        };
+        const response = await api.put(`/api/cart/${cartItemId}`, payload);
+        return response.data;
+    },
+
     // Clear Cart
     clearCart: async () => {
         const response = await api.delete('/api/cart');

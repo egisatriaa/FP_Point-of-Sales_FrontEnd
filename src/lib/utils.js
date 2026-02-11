@@ -8,7 +8,22 @@ export function cn(...inputs) {
 export function resolveImage(path) {
     if (!path) return null;
     if (path.startsWith('http')) return path;
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const cleanPath = path.startsWith('/') ? path.substring(1) : path;
-    return `${baseUrl}/storage/${cleanPath}`;
+
+    // Base Domain for Images (Not /api)
+    const baseImageUrl = 'https://pos.distreaming.my.id';
+
+    let finalPath = path;
+
+    // If path is just a filename (e.g. "image.png"), assume it's in uploads/products/
+    // This handles the new backend logic where we only store the filename
+    if (!path.includes('/')) {
+        finalPath = `uploads/products/${path}`;
+    }
+
+    // Ensure no double slashes at start
+    if (finalPath.startsWith('/')) {
+        finalPath = finalPath.substring(1);
+    }
+
+    return `${baseImageUrl}/${finalPath}`;
 }
