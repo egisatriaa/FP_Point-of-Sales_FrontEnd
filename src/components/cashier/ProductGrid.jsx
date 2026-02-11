@@ -1,11 +1,14 @@
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { resolveImage } from '@/lib/utils';
 
 export default function ProductGrid({
     products = [],
     loading = false,
     onAddToCart,
 }) {
+    // ... (keep existing loading check)
+
     if (loading) {
         return (
             <div className="p-6">
@@ -42,6 +45,7 @@ export default function ProductGrid({
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 ">
                 {products.map((p) => {
                     const isOutOfStock = p.stock <= 0 || p.is_out_of_stock;
+                    const imageUrl = resolveImage(p.img_product);
 
                     return (
                         <Card
@@ -57,11 +61,11 @@ export default function ProductGrid({
                                     : 'cursor-pointer hover:shadow-md hover:ring-2 hover:ring-primary hover:bg-neutral-50 active:scale-95'
                             }`}
                         >
-                            {/* Image Handler (Placeholder for now if image_url is missing or relative) */}
+                            {/* Image Handler */}
                             <div className="h-24 bg-secondary rounded mb-3 overflow-hidden relative">
-                                {p.image_url ? (
+                                {imageUrl ? (
                                     <img
-                                        src={p.image_url}
+                                        src={imageUrl}
                                         alt={p.name}
                                         className="object-cover w-full h-full"
                                     />

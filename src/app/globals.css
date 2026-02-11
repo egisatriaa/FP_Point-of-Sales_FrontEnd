@@ -78,11 +78,11 @@
     --input: #e5e7eb;
     --ring: #facc15; /* Focus Ring */
 
-    --chart-1: #facc15;
-    --chart-2: #111827;
-    --chart-3: #eab308; /* Stronger Yellow */
-    --chart-4: #fef9c3; /* Softer Yellow */
-    --chart-5: #e5e7eb;
+    --chart-1: 199 89% 48%; /* Blue */
+    --chart-2: 160 84% 39%; /* Emerald */
+    --chart-3: 30 100% 50%; /* Orange */
+    --chart-4: 340 82% 52%; /* Rose */
+    --chart-5: 262 83% 58%; /* Violet */
 
     --sidebar: #ffffff; /* Sidebar slightly cleaner than Main BG */
     --sidebar-foreground: #111827;

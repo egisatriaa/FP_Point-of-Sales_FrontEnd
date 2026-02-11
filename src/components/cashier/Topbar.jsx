@@ -3,15 +3,24 @@ import { Search, User, LogOut, Settings } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { LogoutDialog } from '@/components/LogoutDialog';
 
-export default function Topbar({ onNavigate }) {
+export default function Topbar({ onNavigate, searchTerm, onSearchChange }) {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+    const { user, logout } = useCurrentUser();
+
+    const userName = user?.name || 'Cashier';
+    const userRole = user?.role || 'Staff';
+    const userEmail = user?.email || '-';
+    const userAvatar = user?.avatar_url;
 
     return (
         <header className="h-16 bg-white border-b flex items-center px-4 justify-between gap-4">
             <div className="flex items-center gap-3">
                 <SidebarTrigger />
-                <h1 className="text-xl font-bold text-primary">POS Cafe</h1>
+                <h1 className="text-xl font-bold text-primary">Retaily</h1>
             </div>
 
             {/* SEARCH BAR - Centered/Expanded */}
@@ -19,6 +28,8 @@ export default function Topbar({ onNavigate }) {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                     placeholder="Search products..."
+                    value={searchTerm || ''}
+                    onChange={(e) => onSearchChange(e.target.value)}
                     className="pl-9 w-full bg-muted/20 focus-visible:bg-white transition-all"
                 />
             </div>
@@ -37,16 +48,22 @@ export default function Topbar({ onNavigate }) {
                         className="flex items-center lg:pr-10 gap-2 hover:bg-muted p-1.5 rounded-full transition-colors border border-transparent hover:border-border outline-none focus:ring-2 focus:ring-ring"
                     >
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden border">
-                            {/* Placeholder Avatar */}
-                            <User className="h-5 w-5 text-primary" />
-                            {/* <img src="..." /> */}
+                            {userAvatar ? (
+                                <img
+                                    src={userAvatar}
+                                    alt={userName}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <User className="h-5 w-5 text-primary" />
+                            )}
                         </div>
                         <div className="hidden md:flex flex-col items-start text-sm">
                             <span className="font-medium leading-none">
-                                John Doe
+                                {userName}
                             </span>
-                            <span className="text-xs text-muted-foreground">
-                                Cashier
+                            <span className="text-xs text-muted-foreground capitalize">
+                                {userRole}
                             </span>
                         </div>
                     </button>
@@ -63,10 +80,10 @@ export default function Topbar({ onNavigate }) {
                             <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-lg border z-50 py-1 animate-in fade-in zoom-in-95 duration-200">
                                 <div className="px-3 py-2 border-b md:hidden">
                                     <span className="font-medium text-sm">
-                                        John Doe
+                                        {userName}
                                     </span>
                                     <p className="text-xs text-muted-foreground">
-                                        cashier@pos-cafe.com
+                                        {userEmail}
                                     </p>
                                 </div>
                                 <button
@@ -86,7 +103,10 @@ export default function Topbar({ onNavigate }) {
                                 <div className="border-t my-1" />
                                 <button
                                     className="w-full text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 flex items-center gap-2"
-                                    onClick={() => alert('Logout clicked')}
+                                    onClick={() => {
+                                        setIsLogoutDialogOpen(true);
+                                        setIsProfileOpen(false);
+                                    }}
                                 >
                                     <LogOut className="h-4 w-4" />
                                     Logout
@@ -95,6 +115,12 @@ export default function Topbar({ onNavigate }) {
                         </>
                     )}
                 </div>
+
+                <LogoutDialog
+                    open={isLogoutDialogOpen}
+                    onOpenChange={setIsLogoutDialogOpen}
+                    onConfirm={logout}
+                />
             </div>
         </header>
     );

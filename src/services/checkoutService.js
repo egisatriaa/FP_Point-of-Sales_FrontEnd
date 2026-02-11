@@ -56,6 +56,26 @@ const checkoutService = {
 
         return true;
     },
+    /**
+     * Download Public Receipt PDF (By Code)
+     * @param {string} transactionCode
+     * @returns {Promise<boolean>}
+     */
+    downloadPublicReceipt: async (transactionCode) => {
+        const response = await api.get(`/api/receipt/${transactionCode}/pdf`, {
+            responseType: 'blob',
+        });
+
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `receipt-${transactionCode}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        return true;
+    },
 };
 
 export default checkoutService;

@@ -26,11 +26,16 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response && error.response.status === 401) {
-            // Token expired or invalid
-            removeToken();
-            // Optional: Redirect to login if window exists
-            if (typeof window !== 'undefined') {
-                window.location.href = '/login';
+            // Check if the request was to the login endpoint
+            const isLoginRequest = error.config?.url?.includes('/login');
+
+            if (!isLoginRequest) {
+                // Token expired or invalid
+                removeToken();
+                // Optional: Redirect to login if window exists
+                if (typeof window !== 'undefined') {
+                    window.location.href = '/login';
+                }
             }
         }
         return Promise.reject(error);

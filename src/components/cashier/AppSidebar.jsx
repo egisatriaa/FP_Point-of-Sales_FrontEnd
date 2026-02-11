@@ -28,6 +28,8 @@ import {
     LayoutDashboard,
 } from 'lucide-react';
 
+import api from '@/lib/api';
+
 export default function AppSidebar({
     activeView,
     onChangeView,
@@ -37,6 +39,8 @@ export default function AppSidebar({
     const [isProductsOpen, setIsProductsOpen] = useState(
         activeView === 'products',
     );
+    const [categories, setCategories] = useState([]);
+    const [loadingCategories, setLoadingCategories] = useState(true);
 
     // Sync state with activeView if it changes externally
     useEffect(() => {
@@ -45,12 +49,30 @@ export default function AppSidebar({
         }
     }, [activeView]);
 
+    // Fetch Categories
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const response = await api.get('/api/cashier/categories');
+                if (response.data.success) {
+                    setCategories(response.data.data);
+                }
+            } catch (error) {
+                console.error('Failed to load categories', error);
+            } finally {
+                setLoadingCategories(false);
+            }
+        };
+
+        fetchCategories();
+    }, []);
+
     return (
         <Sidebar collapsible="offcanvas">
             {/* HEADER */}
             <SidebarHeader>
                 <div className="flex items-center justify-between px-4 py-3">
-                    <div className="font-semibold">POS Cafe</div>
+                    <div className="font-semibold">Retaily</div>
                     <SidebarTrigger className="ml-auto" />
                 </div>
             </SidebarHeader>
@@ -119,49 +141,38 @@ export default function AppSidebar({
                                                     <span>All Products</span>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuSubItem>
-                                            <SidebarMenuSubItem>
-                                                <SidebarMenuSubButton
-                                                    isActive={
-                                                        activeCategory ===
-                                                        'food'
-                                                    }
-                                                    onClick={() =>
-                                                        onChangeCategory('food')
-                                                    }
-                                                >
-                                                    <span>Food</span>
-                                                </SidebarMenuSubButton>
-                                            </SidebarMenuSubItem>
-                                            <SidebarMenuSubItem>
-                                                <SidebarMenuSubButton
-                                                    isActive={
-                                                        activeCategory ===
-                                                        'drink'
-                                                    }
-                                                    onClick={() =>
-                                                        onChangeCategory(
-                                                            'drink',
-                                                        )
-                                                    }
-                                                >
-                                                    <span>Drink</span>
-                                                </SidebarMenuSubButton>
-                                            </SidebarMenuSubItem>
-                                            <SidebarMenuSubItem>
-                                                <SidebarMenuSubButton
-                                                    isActive={
-                                                        activeCategory ===
-                                                        'tools'
-                                                    }
-                                                    onClick={() =>
-                                                        onChangeCategory(
-                                                            'tools',
-                                                        )
-                                                    }
-                                                >
-                                                    <span>Tools</span>
-                                                </SidebarMenuSubButton>
-                                            </SidebarMenuSubItem>
+
+                                            {loadingCategories ? (
+                                                <SidebarMenuSubItem>
+                                                    <span className="px-2 py-1 text-xs text-muted-foreground">
+                                                        Loading...
+                                                    </span>
+                                                </SidebarMenuSubItem>
+                                            ) : (
+                                                categories.map((cat) => (
+                                                    <SidebarMenuSubItem
+                                                        key={cat.id}
+                                                    >
+                                                        <SidebarMenuSubButton
+                                                            isActive={
+                                                                activeCategory ===
+                                                                cat.category_name.toLowerCase()
+                                                            }
+                                                            onClick={() =>
+                                                                onChangeCategory(
+                                                                    cat.category_name.toLowerCase(),
+                                                                )
+                                                            }
+                                                        >
+                                                            <span>
+                                                                {
+                                                                    cat.category_name
+                                                                }
+                                                            </span>
+                                                        </SidebarMenuSubButton>
+                                                    </SidebarMenuSubItem>
+                                                ))
+                                            )}
                                         </SidebarMenuSub>
                                     </div>
                                 </div>
@@ -192,30 +203,19 @@ export default function AppSidebar({
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
-
-                {/* REPORT GROUP (OPTIONAL / FUTURE) */}
-                <SidebarGroup>
-                    <SidebarGroupLabel>Reports</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton>
-                                    <BarChart3 />
-                                    <span>Sales Report</span>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
             </SidebarContent>
 
             {/* FOOTER */}
             <SidebarFooter>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton>
+                        <SidebarMenuButton
+                            onClick={() => onChangeView('profile')}
+                            isActive={activeView === 'profile'}
+                            className="data-[active=true]:border-l-4 data-[active=true]:border-primary data-[active=true]:bg-sidebar-accent data-[active=true]:pl-2 transition-all"
+                        >
                             <Settings />
-                            <span>Settings</span>
+                            <span>Settings (Profile)</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

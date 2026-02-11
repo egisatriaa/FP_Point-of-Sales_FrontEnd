@@ -13,7 +13,7 @@ import ReceiptModal from './ReceiptModal';
 // Note: If sonner/toast not available, I will just control console or add simple UI feedback. user didn't specify toast library.
 // For now I won't use toast imports to avoid breaking if not installed.
 
-export default function ProductsView({ activeCategory }) {
+export default function ProductsView({ activeCategory, searchTerm }) {
     // Product State
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -35,9 +35,17 @@ export default function ProductsView({ activeCategory }) {
 
     // Initial Data Fetch (Products + Cart)
     useEffect(() => {
-        fetchProducts();
+        // Debounce search to avoid too many API calls
+        const timeoutId = setTimeout(() => {
+            fetchProducts();
+        }, 300); // 300ms debounce
+
+        return () => clearTimeout(timeoutId);
+    }, [activeCategory, searchTerm]);
+
+    useEffect(() => {
         fetchCart();
-    }, [activeCategory]);
+    }, []);
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -45,6 +53,7 @@ export default function ProductsView({ activeCategory }) {
         try {
             const params = {};
             if (activeCategory !== 'all') params.category = activeCategory;
+            if (searchTerm) params.search = searchTerm;
 
             const response = await api.get('/api/products', { params });
             const data = Array.isArray(response.data)
@@ -254,6 +263,15 @@ export default function ProductsView({ activeCategory }) {
         }
     };
 
+    const handleUpdateQuantity = async (cartItemId, quantity) => {
+        try {
+            await cartService.updateQuantity(cartItemId, quantity);
+            await fetchCart();
+        } catch (err) {
+            console.error('Update quantity failed:', err);
+        }
+    };
+
     return (
         <div className="flex h-full w-full">
             {/* PRODUCTS - 75% */}
@@ -277,6 +295,7 @@ export default function ProductsView({ activeCategory }) {
                     cart={cart}
                     isLoading={cartLoading}
                     onRemoveItem={handleRemoveItem}
+                    onUpdateQuantity={handleUpdateQuantity}
                     onClearCart={handleClearCart}
                     onCheckout={handleCheckoutClick}
                 />
